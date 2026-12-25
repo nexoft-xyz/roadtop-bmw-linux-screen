@@ -1,0 +1,6 @@
+work/
+stock/
+build/
+__pycache__/
+*.img
+*.BIN
