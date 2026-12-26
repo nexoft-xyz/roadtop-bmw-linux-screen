@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Road Top BMW Linux CarPlay screen: USB unbrick without opening it, and a BMW iDrive look"
+title: "Road Top BMW Linux CarPlay screen: USB recovery for the S7-LT 3.0.8 launcher boot loop"
 message: "If this helped you, please link to this repository."
 type: software
 authors:
@@ -12,4 +12,4 @@ authors:
   - name: "Codex (GPT-6.3 Astra)"
 repository-code: "https://github.com/nexoft-xyz/roadtop-bmw-linux-screen"
 license: MIT
-keywords: [Road Top, RoadTop, BMW, F20, F30, NBT, iDrive, CarPlay, Android Auto, head unit, firmware, unbrick, boot loop, Sunplus SPHE8368, U-Boot]
+keywords: [Road Top, RoadTop, BMW, F20, F30, NBT, CarPlay, Android Auto, head unit, firmware, unbrick, boot loop, Sunplus SPHE8368, U-Boot]

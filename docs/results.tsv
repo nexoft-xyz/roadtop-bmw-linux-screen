@@ -1,0 +1,17 @@
+case	result	erase_requests	program_requests	out_of_range	usb_writes	resets
+broken	good	198	12654	0	0	1
+already-stock	good	0	0	0	0	0
+bad-blocks-port1	good	198	12654	0	0	1
+different-sdk	E4_spsdk	0	0	0	0	0
+wrong-layout	E3_part_sizes	0	0	0	0	0
+disagreeing-copies	E3_copies	0	0	0	0	0
+last-block	good	198	12654	0	0	1
+uncorrectable-stock-read	E6_weak	0	0	0	0	0
+cut-80	power_cut	81	0	0	0	0
+retry-80	good	198	12654	0	0	1
+cut-4000	power_cut	198	3803	0	0	0
+retry-4000	good	198	12654	0	0	1
+cut-12848	power_cut	198	12651	0	0	0
+retry-12848	good	198	12654	0	0	1
+corrupted-usb	E1_usb_read	0	0	0	0	0
+on-device-md5-port1	good	198	12654	0	0	1

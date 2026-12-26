@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Top S7-LT · Stock USB recovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#162a3d;font:16px/1.53 system-ui,sans-serif}
+main{width:min(710px,92%);margin:38px auto 60px}header{font-weight:700;letter-spacing:.1em;color:#175e63;font-size:13px}
+h1{font-size:clamp(28px,5vw,39px);line-height:1.15;letter-spacing:-.04em;margin:.4em 0}
+h2{font-size:20px;margin:0 0 .45em}aside{background:#fff2db;border-left:4px solid #a35416;padding:15px 19px;margin:18px 0}
+section{background:white;border:1px solid #ccd5de;border-radius:12px;padding:20px;margin:18px 0}p{margin:.5em 0}
+button,input::file-selector-button{background:#155a5e;color:white;font:inherit;font-weight:600;cursor:pointer;border:none;padding:.73em 1em;border-radius:6px;margin-right:10px}
+input{max-width:100%;margin:.6em 0;font:inherit}code{overflow-wrap:anywhere;font-size:.91em}small,footer{font-size:14px;color:#42566a}output{display:block;font-weight:600;margin:.5em 0}button[hidden]{display:none}
+</style></head>
+<body><main>
+<header>S7-STOCK-1 &nbsp; / &nbsp; OFFLINE USB RECOVERY</header>
+<h1>Restore the original 3.0.8 application</h1>
+<p>Road Top 10.25″ BMW NBT Linux · 1920 × 720 OCA · S7-LT · MCU W-NBT/EVO-3.00-251212</p>
+<aside><strong>For a broken launcher on a matching 3.0.8 unit only.</strong> This build has only run in an emulator. Read the recovery guide before using it. Never put the factory input on USB. It erases the entire chip. A file check cannot identify your hardware.</aside>
+<section>
+<h2>1. Choose the factory file on your computer</h2>
+<p>Select <code>ISPBOOOT.BIN</code> (97,699,840 bytes) from the original QD505-QD517 BMW incell S7-LT 2026.12.01 3.0.8 archive. Everything runs locally.</p>
+<input aria-label="Original factory file" type="file" id="source">
+<output role="status" id="result">Waiting for the original file.</output>
+<button id="save" hidden>Save S7-STOCK-1-recovery.bin</button>
+<noscript>Enable JavaScript locally or use the Python builder in the repository.</noscript>
+</section>
+<section>
+<h2>2. Copy only the verified result</h2>
+<p>On an otherwise empty, single-partition FAT32 stick, rename the saved recovery file to <code>ISPBOOOT.BIN</code> (three O’s). Eject and reconnect the stick. Select its file below to verify the copy.</p>
+<input aria-label="Check finished USB file" type="file" id="copy">
+<output role="status" id="check">Waiting for the USB copy.</output>
+<small>Expected output · 97,765,376 bytes · SHA-256<br><code>{{OUTPUT}}</code></small>
+</section>
+<footer>Independent owner project · No network access or installation required.<br>Guide on GitHub · nexoft-xyz/roadtop-bmw-linux-screen · docs/rescue.md</footer>
+</main>
+<script>
+'use strict';
+const inputHash='{{INPUT}}', outputHash='{{OUTPUT}}', appHash='{{APP}}';
+const changes='{{PATCH}}';
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function digest(a) {
+  if (!globalThis.crypto?.subtle) throw Error('Open the downloaded file locally in an up-to-date browser with Web Crypto.');
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function recover(file) {
+  if (file.size!==97699840) throw Error('Wrong input size. Select the original factory ISPBOOOT.BIN.');
+  const input=new Uint8Array(await file.arrayBuffer());
+  if (await digest(input)!==inputHash) throw Error('Factory SHA-256 mismatch. No output produced.');
+  const stream=new Blob([bytes(changes)]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const out=new Uint8Array(97765376);
+  out.set(input);
+  for (const [pos,data] of await new Response(stream).json()) out.set(bytes(data),pos);
+  if (await digest(out.subarray(0x3533800,0x3533800+0x18b7000))!==appHash || await digest(out)!==outputHash)
+    throw Error('Recovery verification failed. Do not use this file.');
+  return out;
+}
+async function verify(file) {
+  if (file.name!=='ISPBOOOT.BIN') throw Error('The USB file must be named ISPBOOOT.BIN exactly.');
+  if (file.size!==97765376 || await digest(await file.arrayBuffer())!==outputHash)
+    throw Error('This is not the verified rescue file. Do not use this stick.');
+  return 'USB file verified. Check your hardware against the guide before proceeding.';
+}
+const byId=id=>document.getElementById(id);
+const source=byId('source'),save=byId('save'),result=byId('result'),copy=byId('copy'),check=byId('check');
+let ready;
+source.onchange=async()=>{
+  ready=null; save.hidden=true; source.disabled=true; result.textContent='Checking the original and building the repair…';
+  try {
+    if (!source.files.length) throw Error('Select the factory input.');
+    ready=await recover(source.files[0]);
+    result.textContent='Verified. Save the recovery file separately from the factory original.';
+    save.hidden=false;
+  } catch(e) { result.textContent='Stop. '+e.message; }
+  finally { source.disabled=false; source.value=''; }
+};
+save.onclick=()=>{
+  if (!ready) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ready],{type:'application/octet-stream'}));
+  a.download='S7-STOCK-1-recovery.bin'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
+copy.onchange=async()=>{
+  copy.disabled=true; check.textContent='Checking the copy…';
+  try { check.textContent=await verify(copy.files[0]); }
+  catch(e) { check.textContent='Stop. '+e.message; }
+  finally { copy.disabled=false; copy.value=''; }
+};
+</script></body></html>
